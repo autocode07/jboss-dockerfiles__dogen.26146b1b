@@ -1,0 +1,25 @@
+general:
+  artifacts:
+    - "target"
+
+machine:
+  python:
+  services:
+    - docker
+  environment:
+    CI: true
+
+dependencies:
+  pre:
+    - sudo apt-get update; sudo apt-get install python2.7-dev python3.4-dev
+  post:
+    - docker version
+    - docker info
+
+test:
+  override:
+    - case $CIRCLE_NODE_INDEX in 0) make test-py27 ;; 1) make test-py34 ;; esac:
+        parallel: true
+  post:
+    - make ci-publish-junit
+#    - make hook-gitter
